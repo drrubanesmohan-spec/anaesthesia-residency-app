@@ -8,11 +8,16 @@ import { AlertCircle } from 'lucide-react'
 
 const LEVEL_LABELS = [
   '',
-  '1 — Я выполнил сам',
-  '2 — Под прямым контролем',
+  '1 — Под полным руководством',
+  '2 — Под прямым контролем наставника',
   '3 — Под реактивным контролем',
   '4 — Наставник рядом',
   '5 — Самостоятельно',
+]
+const LEVEL_SUBS: (string | undefined)[] = [
+  undefined,
+  'Я выполнял, наставник руководил',
+  undefined, undefined, undefined, undefined,
 ]
 
 export function LogbookEditPage() {
@@ -151,6 +156,9 @@ export function LogbookEditPage() {
               )}
             >
               {LEVEL_LABELS[l]}
+              {LEVEL_SUBS[l] && (
+                <span className="block text-xs opacity-70 mt-0.5">{LEVEL_SUBS[l]}</span>
+              )}
             </button>
           ))}
         </div>
