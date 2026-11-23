@@ -53,5 +53,15 @@ export function useHospitals() {
     ))
   }, [])
 
-  return { hospitals, loading, fetchHospitals, updateHospital, addDepartment, deleteDepartment }
+  const addHospital = useCallback(async (name: string) => {
+    const data = await pb.collection('hospitals').create({ name })
+    setHospitals(prev => [...prev, { id: data.id, name: data.name as string, departments: [] }])
+  }, [])
+
+  const deleteHospital = useCallback(async (id: string) => {
+    await pb.collection('hospitals').delete(id)
+    setHospitals(prev => prev.filter(h => h.id !== id))
+  }, [])
+
+  return { hospitals, loading, fetchHospitals, updateHospital, addHospital, deleteHospital, addDepartment, deleteDepartment }
 }

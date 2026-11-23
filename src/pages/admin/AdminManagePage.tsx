@@ -242,11 +242,13 @@ function PeopleTab() {
 function HospitalRow({
   hospital,
   onRename,
+  onDelete,
   onAddDept,
   onDeleteDept,
 }: {
   hospital: Hospital
   onRename: (id: string, name: string) => Promise<void>
+  onDelete: (id: string) => Promise<void>
   onAddDept: (hospitalId: string, name: string) => Promise<void>
   onDeleteDept: (deptId: string, hospitalId: string) => Promise<void>
 }) {
@@ -303,6 +305,11 @@ function HospitalRow({
             <button onClick={openAddDept} className="text-stone-400 hover:text-emerald-400">
               <Plus size={14} />
             </button>
+            {hospital.departments.length === 0 && (
+              <button onClick={() => onDelete(hospital.id)} className="text-stone-400 hover:text-red-400">
+                <Trash2 size={12} />
+              </button>
+            )}
           </>
         )}
       </div>
@@ -310,7 +317,7 @@ function HospitalRow({
       {expanded && (
         <div className="ml-10 border-l border-stone-200 pl-3 pb-1">
           {hospital.departments.length === 0 && !addingDept && (
-            <p className="text-xs text-stone-400 py-1">No departments yet</p>
+            <p className="text-xs text-stone-400 py-1">Нет отделений</p>
           )}
           {hospital.departments.map(d => (
             <div key={d.id} className="flex items-center gap-2 py-1">
@@ -346,19 +353,45 @@ function HospitalRow({
 }
 
 function HospitalTab() {
-  const { hospitals, loading, fetchHospitals, updateHospital, addDepartment, deleteDepartment } = useHospitals()
+  const { hospitals, loading, fetchHospitals, updateHospital, addHospital, deleteHospital, addDepartment, deleteDepartment } = useHospitals()
+  const [newName, setNewName] = useState('')
+  const [adding, setAdding] = useState(false)
   useEffect(() => { fetchHospitals() }, [fetchHospitals])
+
+  async function handleAdd() {
+    if (!newName.trim()) return
+    setAdding(true)
+    await addHospital(newName.trim())
+    setNewName('')
+    setAdding(false)
+  }
 
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-stone-200 bg-brand-light overflow-hidden">
         <div className="px-4 py-3 border-b border-stone-200 flex items-center gap-2">
-          <span className="text-sm font-semibold text-emerald-400">Hospitals</span>
+          <span className="text-sm font-semibold text-emerald-400">Больницы</span>
           {!loading && (
             <span className="rounded-full px-2 py-0.5 text-xs font-medium bg-emerald-500/20 text-emerald-400">
               {hospitals.length}
             </span>
           )}
+        </div>
+        <div className="px-4 py-3 border-b border-stone-200 flex gap-2">
+          <input
+            value={newName}
+            onChange={e => setNewName(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleAdd()}
+            placeholder="Название больницы"
+            className="flex-1 rounded-xl bg-stone-100 px-3 py-2 text-sm text-stone-900 outline-none focus:ring-1 focus:ring-brand-accent"
+          />
+          <button
+            onClick={handleAdd}
+            disabled={adding || !newName.trim()}
+            className="rounded-xl bg-brand-accent px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+          >
+            {adding ? '…' : 'Добавить'}
+          </button>
         </div>
         {loading ? (
           <div className="flex justify-center py-6"><Spinner /></div>
@@ -368,6 +401,7 @@ function HospitalTab() {
               <HospitalRow
                 hospital={h}
                 onRename={updateHospital}
+                onDelete={deleteHospital}
                 onAddDept={addDepartment}
                 onDeleteDept={deleteDepartment}
               />
