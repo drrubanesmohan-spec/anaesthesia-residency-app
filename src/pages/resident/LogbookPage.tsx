@@ -5,7 +5,9 @@ import { Spinner } from '../../components/ui/Spinner'
 import { pb } from '../../lib/pbClient'
 import { useAuth } from '../../context/AuthContext'
 import { cn } from '../../lib/utils'
-import { ChevronLeft, ChevronRight, CheckCircle2, XCircle, Clock, Send, X, Star, Search, ChevronDown, ChevronUp, Pencil } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CheckCircle2, XCircle, Clock, Send, X, Star, Search, ChevronDown, ChevronUp, Pencil, AlertTriangle } from 'lucide-react'
+import { ReflectionFields } from '../../components/logbook/ReflectionFields'
+import { EMPTY_REFLECTION, type ReflectionValue, hasComplication, reflectionPayload } from '../../lib/logbookOptions'
 
 interface Entry {
   id: string
@@ -20,6 +22,8 @@ interface Entry {
   supervisor_level: number | null
   remark: string
   iso_week: string
+  complications: string[]
+  supervisor_feedback: string
 }
 
 interface Procedure {
@@ -79,7 +83,7 @@ function dayLabel(dateStr: string): string {
 // ── Quick-add bottom sheet ────────────────────────────────────────────────────
 interface PickerProps {
   proc: Procedure
-  onSave: (count: number, complexity: 'simple' | 'complex', level: number) => Promise<void>
+  onSave: (count: number, complexity: 'simple' | 'complex', level: number, reflection: ReflectionValue) => Promise<void>
   onClose: () => void
 }
 
@@ -87,18 +91,20 @@ function ProcPicker({ proc, onSave, onClose }: PickerProps) {
   const [count, setCount] = useState(1)
   const [complexity, setComplexity] = useState<'simple' | 'complex'>('simple')
   const [level, setLevel] = useState(3)
+  const [reflection, setReflection] = useState<ReflectionValue>(EMPTY_REFLECTION)
+  const [showReflection, setShowReflection] = useState(false)
   const [saving, setSaving] = useState(false)
 
   async function submit() {
     setSaving(true)
-    await onSave(count, complexity, level)
+    await onSave(count, complexity, level, reflection)
     setSaving(false)
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="w-full max-w-sm rounded-t-2xl bg-white px-4 pt-4 pb-10 space-y-4"
+        className="w-full max-w-sm rounded-t-2xl bg-white px-4 pt-4 pb-10 space-y-4 max-h-[92vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -160,6 +166,28 @@ function ProcPicker({ proc, onSave, onClose }: PickerProps) {
           </div>
         </div>
 
+        {/* Complications + learning points (collapsed to keep quick-add fast) */}
+        <div className="rounded-xl border border-stone-200">
+          <button
+            type="button"
+            onClick={() => setShowReflection(v => !v)}
+            className="flex w-full items-center justify-between px-3 py-2"
+          >
+            <span className="text-xs text-stone-500">
+              Осложнения и выводы
+              {(reflection.complications.length > 0 || reflection.learning_tags.length > 0 || reflection.learning_points) && (
+                <span className="ml-1.5 text-brand-accent">●</span>
+              )}
+            </span>
+            {showReflection ? <ChevronUp size={13} className="text-stone-400" /> : <ChevronDown size={13} className="text-stone-400" />}
+          </button>
+          {showReflection && (
+            <div className="px-3 pb-3">
+              <ReflectionFields value={reflection} onChange={setReflection} compact />
+            </div>
+          )}
+        </div>
+
         <button
           onClick={submit}
           disabled={saving}
@@ -209,6 +237,8 @@ export function LogbookPage() {
         supervisor_level: (r.supervisor_level as number) || null,
         remark: (r.remark as string) || '',
         iso_week: (r.iso_week as string) || '',
+        complications: (r.complications as string[]) || [],
+        supervisor_feedback: (r.supervisor_feedback as string) || '',
       }
     }))
   }, [appUser])
@@ -242,7 +272,7 @@ export function LogbookPage() {
     return acc
   }, {})
 
-  async function addEntry(proc: Procedure, count: number, complexity: 'simple' | 'complex', level: number) {
+  async function addEntry(proc: Procedure, count: number, complexity: 'simple' | 'complex', level: number, reflection: ReflectionValue) {
     if (!appUser) return
     await pb.collection('logbook_entries').create({
       procedure: proc.id,
@@ -250,6 +280,7 @@ export function LogbookPage() {
       count,
       complexity,
       resident_level: level,
+      ...reflectionPayload(reflection),
       status: 'draft',
       iso_week: isoWeekFromDate(new Date()),
     })
@@ -365,7 +396,10 @@ export function LogbookPage() {
                         <div key={e.id} className="flex items-center gap-2 px-3 py-1.5">
                           <div className="flex-1 min-w-0">
                             <p className="text-xs text-stone-900 truncate">{e.procedure_name}</p>
-                            <p className="text-[10px] text-stone-400">×{e.count} · Ур.{e.resident_level} · {e.complexity === 'simple' ? 'Пр.' : 'Сл.'}</p>
+                            <p className="text-[10px] text-stone-400">
+                              ×{e.count} · Ур.{e.resident_level} · {e.complexity === 'simple' ? 'Пр.' : 'Сл.'}
+                              {hasComplication(e.complications) && <span className="text-amber-500"> · осложнение</span>}
+                            </p>
                           </div>
                           <button
                             onClick={() => navigate(`/resident/logbook/edit/${e.id}`)}
@@ -411,8 +445,12 @@ export function LogbookPage() {
                               return (
                                 <div key={e.id} className="flex items-center gap-2 px-3 py-1.5">
                                   <div className="flex-1 min-w-0">
-                                    <p className="text-xs text-stone-900 truncate">{e.procedure_name}</p>
+                                    <p className="text-xs text-stone-900 truncate flex items-center gap-1">
+                                      {hasComplication(e.complications) && <AlertTriangle size={10} className="text-amber-500 shrink-0" />}
+                                      <span className="truncate">{e.procedure_name}</span>
+                                    </p>
                                     {e.remark && <p className="text-[10px] text-red-400 truncate">↩ {e.remark}</p>}
+                                    {e.supervisor_feedback && <p className="text-[10px] text-emerald-600 whitespace-pre-line">💬 {e.supervisor_feedback}</p>}
                                   </div>
                                   <span className="text-[10px] text-stone-400 shrink-0">×{e.count} Ур.{e.resident_level}</span>
                                   <span className={cn('inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-medium shrink-0', si.cls)}>
@@ -542,7 +580,7 @@ export function LogbookPage() {
       {picking && (
         <ProcPicker
           proc={picking}
-          onSave={(count, complexity, level) => addEntry(picking, count, complexity, level)}
+          onSave={(count, complexity, level, reflection) => addEntry(picking, count, complexity, level, reflection)}
           onClose={() => setPicking(null)}
         />
       )}

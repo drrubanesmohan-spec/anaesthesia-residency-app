@@ -20,7 +20,7 @@
 **Hard rules.**
 1. Enforce permissions in PocketBase API rules and hooks, not only in the UI.
 2. Resident: create and edit only own lines, and edit only while draft or rejected.
-3. Supervisor: change only status, supervisor_level, remark, reviewed_at, on lines assigned to them with status submitted. Reject requires a remark.
+3. Supervisor: change only status, supervisor_level, remark, reviewed_at, supervisor_feedback, on lines assigned to them with status submitted. Reject requires a remark.
 4. Approved lines are immutable. Corrections are an admin override that writes to the audit log.
 5. Every status or level change writes an `audit_log` row (actor, action, before, after, timestamp).
 6. No patient identifiers anywhere. The comment field carries a visible warning. Add no field that could hold names, record numbers or dates of birth.
@@ -30,7 +30,7 @@
 
 **Data model (match existing naming conventions):**
 - `procedures`: name, category, field (default "anaesthesiology"), sort, active, graduation_target (optional, 1 to 5).
-- `logbook_entries`: resident, procedure, date, count (int, at least 1), complexity, resident_level, comment, status, supervisor, submitted_at, supervisor_level, remark, reviewed_at, iso_week.
+- `logbook_entries`: resident, procedure, date, count (int, at least 1), complexity, resident_level, comment, status, supervisor, submitted_at, supervisor_level, remark, reviewed_at, iso_week, complications (multi-select, optional; "none" is exclusive), complication_other (only with "other"), learning_tags (multi-select), learning_points (text), supervisor_feedback (supervisor-only text). Option keys live in `src/lib/logbookOptions.ts` and the matching migration.
 - `supervisor_links`: resident, supervisor, active_from, active_to.
 - `audit_log`: entry, actor, action, before (json), after (json), at.
 

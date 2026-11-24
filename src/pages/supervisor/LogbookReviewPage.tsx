@@ -4,7 +4,9 @@ import { Spinner } from '../../components/ui/Spinner'
 import { pb } from '../../lib/pbClient'
 import { useAuth } from '../../context/AuthContext'
 import { cn } from '../../lib/utils'
-import { ChevronLeft, ChevronRight, Check, X, ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Check, X, ChevronDown, ChevronUp, AlertTriangle, AlertCircle } from 'lucide-react'
+import { ReflectionSummary } from '../../components/logbook/ReflectionFields'
+import { type ReflectionValue, hasComplication, reflectionFromRecord } from '../../lib/logbookOptions'
 
 interface Entry {
   id: string
@@ -17,6 +19,7 @@ interface Entry {
   resident_level: number
   comment: string
   iso_week: string
+  reflection: ReflectionValue
 }
 
 const LEVEL_LABELS = [
@@ -61,6 +64,7 @@ interface ReviewModalProps {
 function ReviewModal({ entry, onDone, onClose }: ReviewModalProps) {
   const [supLevel, setSupLevel] = useState(entry.resident_level)
   const [remark, setRemark] = useState('')
+  const [feedback, setFeedback] = useState('')
   const [action, setAction] = useState<'approve' | 'reject' | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -78,6 +82,7 @@ function ReviewModal({ entry, onDone, onClose }: ReviewModalProps) {
         status: action === 'approve' ? 'approved' : 'rejected',
         supervisor_level: action === 'approve' ? supLevel : null,
         remark: remark.trim(),
+        supervisor_feedback: feedback.trim(),
       })
       onDone()
     } catch (e) {
@@ -103,6 +108,8 @@ function ReviewModal({ entry, onDone, onClose }: ReviewModalProps) {
           <p className="text-xs text-stone-500">Предложен уровень: <strong>{LEVEL_LABELS[entry.resident_level]}</strong></p>
           {entry.comment && <p className="text-xs text-stone-400 italic mt-1">{entry.comment}</p>}
         </div>
+
+        <ReflectionSummary value={entry.reflection} />
 
         {/* Approve / reject toggle */}
         <div className="flex gap-2">
@@ -149,6 +156,22 @@ function ReviewModal({ entry, onDone, onClose }: ReviewModalProps) {
             onChange={e => setRemark(e.target.value)}
             rows={3}
             placeholder="Комментарий для ординатора"
+            className="w-full rounded-xl bg-stone-100 px-4 py-2.5 text-sm text-stone-900 outline-none focus:ring-1 focus:ring-brand-accent resize-none"
+          />
+        </div>
+
+        <div className="space-y-1">
+          <p className="text-xs text-stone-400 px-1">Обратная связь / учебный момент (необязательно)</p>
+          <div className="flex items-center gap-1.5 px-1">
+            <AlertCircle size={12} className="text-amber-500 shrink-0" />
+            <p className="text-xs text-amber-600">Не указывайте данные пациента — имена, ДР, номера карт</p>
+          </div>
+          <textarea
+            value={feedback}
+            onChange={e => setFeedback(e.target.value)}
+            maxLength={1000}
+            rows={3}
+            placeholder="Что было хорошо, что улучшить"
             className="w-full rounded-xl bg-stone-100 px-4 py-2.5 text-sm text-stone-900 outline-none focus:ring-1 focus:ring-brand-accent resize-none"
           />
         </div>
@@ -200,6 +223,7 @@ export function LogbookReviewPage() {
           resident_level: r.resident_level as number,
           comment: (r.comment as string) || '',
           iso_week: (r.iso_week as string) || '',
+          reflection: reflectionFromRecord(r),
         }
       }))
     } catch { /* ignore */ }
@@ -304,7 +328,10 @@ export function LogbookReviewPage() {
                         className="w-full flex items-start justify-between px-4 py-3 text-left hover:bg-stone-50 transition-colors"
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-stone-900 leading-tight truncate">{entry.procedure_name}</p>
+                          <p className="text-sm font-medium text-stone-900 leading-tight truncate flex items-center gap-1">
+                            {hasComplication(entry.reflection.complications) && <AlertTriangle size={12} className="text-amber-500 shrink-0" />}
+                            <span className="truncate">{entry.procedure_name}</span>
+                          </p>
                           <p className="text-xs text-stone-400 mt-0.5">
                             {new Date(entry.date + 'T00:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
                             {' · '}{entry.count} шт. · Ур.{entry.resident_level}

@@ -6,6 +6,8 @@ import { pb } from '../../lib/pbClient'
 import { useAuth } from '../../context/AuthContext'
 import { cn } from '../../lib/utils'
 import { Search, ChevronDown, ChevronUp, AlertCircle, Star } from 'lucide-react'
+import { ReflectionFields } from '../../components/logbook/ReflectionFields'
+import { EMPTY_REFLECTION, type ReflectionValue, reflectionPayload } from '../../lib/logbookOptions'
 
 interface Procedure { id: string; name: string; category: string; graduation_target: number; featured: boolean }
 
@@ -51,6 +53,7 @@ export function LogbookAddPage() {
   const [complexity, setComplexity] = useState<'simple' | 'complex'>('simple')
   const [level, setLevel] = useState(1)
   const [comment, setComment] = useState('')
+  const [reflection, setReflection] = useState<ReflectionValue>(EMPTY_REFLECTION)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -94,6 +97,7 @@ export function LogbookAddPage() {
         complexity,
         resident_level: level,
         comment,
+        ...reflectionPayload(reflection),
         status: 'draft',
         iso_week: isoWeek(new Date(date)),
       })
@@ -254,6 +258,9 @@ export function LogbookAddPage() {
                 </button>
               ))}
             </div>
+
+            {/* Complications + learning points */}
+            <ReflectionFields value={reflection} onChange={setReflection} />
 
             {/* Comment */}
             <div className="space-y-1">
