@@ -5,6 +5,8 @@ import { Spinner } from '../../components/ui/Spinner'
 import { pb } from '../../lib/pbClient'
 import { cn } from '../../lib/utils'
 import { AlertCircle } from 'lucide-react'
+import { ReflectionFields, ReflectionSummary } from '../../components/logbook/ReflectionFields'
+import { EMPTY_REFLECTION, type ReflectionValue, reflectionFromRecord, reflectionPayload } from '../../lib/logbookOptions'
 
 const LEVEL_LABELS = [
   '',
@@ -32,6 +34,8 @@ export function LogbookEditPage() {
   const [level, setLevel] = useState(1)
   const [comment, setComment] = useState('')
   const [remark, setRemark] = useState('')
+  const [reflection, setReflection] = useState<ReflectionValue>(EMPTY_REFLECTION)
+  const [supervisorFeedback, setSupervisorFeedback] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -46,6 +50,8 @@ export function LogbookEditPage() {
       setLevel(rec.resident_level as number)
       setComment((rec.comment as string) || '')
       setRemark((rec.remark as string) || '')
+      setReflection(reflectionFromRecord(rec))
+      setSupervisorFeedback((rec.supervisor_feedback as string) || '')
       setLoading(false)
     }).catch(() => navigate('/resident/logbook'))
   }, [id, navigate])
@@ -61,6 +67,7 @@ export function LogbookEditPage() {
         complexity,
         resident_level: level,
         comment,
+        ...reflectionPayload(reflection),
         status: 'draft',
       })
       navigate('/resident/logbook')
@@ -76,7 +83,7 @@ export function LogbookEditPage() {
     setError('')
     try {
       await pb.collection('logbook_entries').update(id, {
-        date, count, complexity, resident_level: level, comment, status: 'submitted',
+        date, count, complexity, resident_level: level, comment, ...reflectionPayload(reflection), status: 'submitted',
       })
       navigate('/resident/logbook')
     } catch (e) {
@@ -105,6 +112,10 @@ export function LogbookEditPage() {
             <p className="text-xs text-red-500 font-semibold mb-0.5">Замечание руководителя</p>
             <p className="text-sm text-red-700">{remark}</p>
           </div>
+        )}
+
+        {supervisorFeedback && (
+          <ReflectionSummary value={EMPTY_REFLECTION} supervisorFeedback={supervisorFeedback} />
         )}
 
         <div className="rounded-xl bg-stone-100 px-4 py-2.5 flex items-center gap-3">
@@ -162,6 +173,8 @@ export function LogbookEditPage() {
             </button>
           ))}
         </div>
+
+        <ReflectionFields value={reflection} onChange={setReflection} />
 
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 px-1">

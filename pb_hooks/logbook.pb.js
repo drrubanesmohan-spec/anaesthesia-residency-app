@@ -26,6 +26,22 @@ onRecordCreateRequest(function(e) {
   e.record.set('supervisor_level', null);
   e.record.set('remark', '');
   e.record.set('reviewed_at', '');
+  e.record.set('supervisor_feedback', '');
+
+  // Normalise complications: "none" is exclusive; free text only when "other" is ticked
+  try {
+    var comps = e.record.getStringSlice('complications');
+    var hasReal = false, hasOther = false, cleaned = [];
+    for (var ci = 0; ci < comps.length; ci++) {
+      if (comps[ci] !== 'none') { hasReal = true; }
+      if (comps[ci] === 'other') { hasOther = true; }
+    }
+    for (var cj = 0; cj < comps.length; cj++) {
+      if (!(hasReal && comps[cj] === 'none')) { cleaned.push(comps[cj]); }
+    }
+    e.record.set('complications', cleaned);
+    if (!hasOther) { e.record.set('complication_other', ''); }
+  } catch(cerr) { $app.logger().warn('complications normalise failed: ' + String(cerr)); }
 
   // Set iso_week from date
   var dateStr = String(e.record.get('date') || '');
@@ -88,7 +104,7 @@ onRecordUpdateRequest(function(e) {
       throw new ForbiddenError("You can only edit draft or rejected entries");
     }
     // Resident cannot touch supervisor review fields
-    var forbiddenFields = ['supervisor', 'supervisor_level', 'remark', 'reviewed_at'];
+    var forbiddenFields = ['supervisor', 'supervisor_level', 'remark', 'reviewed_at', 'supervisor_feedback'];
     for (var i = 0; i < forbiddenFields.length; i++) {
       var f = forbiddenFields[i];
       var origVal = String(e.record.original().get(f) || '');
@@ -97,6 +113,21 @@ onRecordUpdateRequest(function(e) {
         throw new ForbiddenError("Residents cannot set field: " + f);
       }
     }
+  // Normalise complications: "none" is exclusive; free text only when "other" is ticked
+  try {
+    var comps = e.record.getStringSlice('complications');
+    var hasReal = false, hasOther = false, cleaned = [];
+    for (var ci2 = 0; ci2 < comps.length; ci2++) {
+      if (comps[ci2] !== 'none') { hasReal = true; }
+      if (comps[ci2] === 'other') { hasOther = true; }
+    }
+    for (var cj2 = 0; cj2 < comps.length; cj2++) {
+      if (!(hasReal && comps[cj2] === 'none')) { cleaned.push(comps[cj2]); }
+    }
+    e.record.set('complications', cleaned);
+    if (!hasOther) { e.record.set('complication_other', ''); }
+  } catch(cerr2) { $app.logger().warn('complications normalise failed: ' + String(cerr2)); }
+
     // Resident can keep status unchanged (draft or rejected) or change to submitted
     if (newStatus !== oldStatus && newStatus !== 'submitted') {
       throw new ForbiddenError("Residents can only set status to submitted");
@@ -123,9 +154,10 @@ onRecordUpdateRequest(function(e) {
     if (oldStatus !== 'submitted') {
       throw new ForbiddenError("You can only review submitted entries");
     }
-    // Supervisor can only change status/supervisor_level/remark/reviewed_at
-    var supervisorAllowed = {status:1, supervisor_level:1, remark:1, reviewed_at:1};
-    var residentFields = ['resident','procedure','date','count','complexity','resident_level','comment','submitted_at','iso_week'];
+    // Supervisor can only change status/supervisor_level/remark/reviewed_at/supervisor_feedback
+    var supervisorAllowed = {status:1, supervisor_level:1, remark:1, reviewed_at:1, supervisor_feedback:1};
+    var residentFields = ['resident','procedure','date','count','complexity','resident_level','comment','submitted_at','iso_week',
+                          'complications','complication_other','learning_tags','learning_points'];
     for (var ri = 0; ri < residentFields.length; ri++) {
       var rf = residentFields[ri];
       var origRV = String(e.record.original().get(rf) || '');
