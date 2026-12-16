@@ -54,7 +54,6 @@ const AdminDocumentsPage    = lazy(() => import('../pages/admin/AdminDocumentsPa
 const LectureRosterPage     = lazy(() => import('../pages/admin/LectureRosterPage').then(m => ({ default: m.LectureRosterPage })))
 const AssignmentLogPage     = lazy(() => import('../pages/shared/AssignmentLogPage').then(m => ({ default: m.AssignmentLogPage })))
 const CalendarPage          = lazy(() => import('../pages/shared/CalendarPage').then(m => ({ default: m.CalendarPage })))
-const TasksPage             = lazy(() => import('../pages/shared/TasksPage').then(m => ({ default: m.TasksPage })))
 
 function PageLoader() {
   return (
@@ -93,7 +92,6 @@ export function AppRouter() {
           <Route path="/resident"            element={<R roles={['resident']}><ResidentDashboard /></R>} />
           <Route path="/resident/attendance" element={<R roles={['resident']}><MyAttendancePage /></R>} />
           <Route path="/resident/calendar"   element={<R roles={['resident']}><CalendarPage /></R>} />
-          <Route path="/resident/tasks"      element={<R roles={['resident']}><TasksPage /></R>} />
           <Route path="/resident/skills"        element={<R roles={['resident']}><SkillsPlaceholderPage /></R>} />
           <Route path="/resident/logbook"       element={<R roles={['resident']}><LogbookPage /></R>} />
           <Route path="/resident/logbook/add"   element={<R roles={['resident']}><LogbookAddPage /></R>} />
@@ -107,7 +105,6 @@ export function AppRouter() {
           <Route path="/supervisor/session/:sessionId/mark" element={<R roles={['supervisor']}><MarkAttendancePage /></R>} />
           <Route path="/supervisor/calendar"               element={<R roles={['supervisor']}><CalendarPage /></R>} />
           <Route path="/supervisor/lectures"               element={<R roles={['supervisor']}><SupervisorLecturesPage /></R>} />
-          <Route path="/supervisor/tasks"                  element={<R roles={['supervisor']}><TasksPage /></R>} />
           <Route path="/supervisor/students"               element={<R roles={['supervisor']}><StudentsPage /></R>} />
           <Route path="/supervisor/logs"                   element={<R roles={['supervisor']}><AssignmentLogPage /></R>} />
           <Route path="/supervisor/logbook"              element={<R roles={['supervisor']}><LogbookReviewPage /></R>} />
@@ -116,7 +113,6 @@ export function AppRouter() {
           <Route path="/admin"            element={<R roles={['admin']}><AdminDashboard /></R>} />
           <Route path="/admin/manage"     element={<R roles={['admin']}><AdminManagePage /></R>} />
           <Route path="/admin/calendar"   element={<Navigate to="/admin/lectures" replace />} />
-          <Route path="/admin/tasks"      element={<R roles={['admin']}><TasksPage /></R>} />
           <Route path="/admin/aspirants"  element={<R roles={['admin']}><AspiriantsPage /></R>} />
           <Route path="/admin/students"   element={<R roles={['admin']}><StudentsAdminPage /></R>} />
           <Route path="/admin/logs"       element={<R roles={['admin']}><AssignmentLogPage /></R>} />

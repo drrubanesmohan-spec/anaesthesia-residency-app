@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { Home, Calendar, Users, LayoutGrid, CheckSquare, LogOut, FileText, BookOpen, Presentation, ClipboardList } from 'lucide-react'
+import { Home, Calendar, Users, LayoutGrid, LogOut, FileText, BookOpen, Presentation, ClipboardList } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { cn } from '../../lib/utils'
 import { useEffect, useState } from 'react'
@@ -9,7 +9,6 @@ const residentTabs = [
   { to: '/resident', icon: Home, label: 'Home', end: true },
   { to: '/resident/attendance', icon: Calendar, label: 'Посещ.' },
   { to: '/resident/logbook', icon: ClipboardList, label: 'Логбук' },
-  { to: '/resident/tasks', icon: CheckSquare, label: 'Задачи' },
   { to: '/resident/documents', icon: FileText, label: 'Документы' },
 ]
 
@@ -18,7 +17,6 @@ const supervisorTabs = [
   { to: '/supervisor/residents', icon: Users, label: 'Ординаторы' },
   { to: '/supervisor/logbook', icon: ClipboardList, label: 'Логбук' },
   { to: '/supervisor/lectures', icon: Presentation, label: 'Лекции' },
-  { to: '/supervisor/tasks', icon: CheckSquare, label: 'Задачи' },
 ]
 
 const adminTabs = [
@@ -26,7 +24,6 @@ const adminTabs = [
   { to: '/admin/manage', icon: LayoutGrid, label: 'Manage' },
   { to: '/admin/logbook', icon: ClipboardList, label: 'Логбук' },
   { to: '/admin/lectures', icon: BookOpen, label: 'Лекции' },
-  { to: '/admin/tasks', icon: CheckSquare, label: 'Tasks' },
 ]
 
 export function BottomTabBar() {
