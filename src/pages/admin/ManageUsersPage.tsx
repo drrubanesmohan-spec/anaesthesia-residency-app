@@ -20,7 +20,7 @@ const sections: { role: UserRole; label: string; color: string; count_color: str
 export function ManageUsersPage() {
   const [users, setUsers] = useState<Profile[]>([])
   const [loading, setLoading] = useState(true)
-  const [collapsed, setCollapsed] = useState<Record<UserRole, boolean>>({ admin: false, supervisor: false, resident: false })
+  const [collapsed, setCollapsed] = useState<Record<UserRole, boolean>>({ admin: false, supervisor: false, resident: false, aspirant: false })
   const [promoting, setPromoting] = useState<string | null>(null)
 
   useEffect(() => {

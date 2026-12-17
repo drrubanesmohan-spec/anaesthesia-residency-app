@@ -14,7 +14,12 @@ chmod 700 /tmp/deploy_app
 cd deploy_app
 npm ci --silent
 echo "VITE_PB_URL=https://ordinemmed.ru/pb" > .env.local
-npx tsc -b && npx vite build --config vite.static.config.ts
+npx tsc -b
+npx vite build --config vite.static.config.ts
+if [ ! -s dist/index.html ]; then
+  echo "ERROR: dist/index.html is missing or empty. Build failed."
+  exit 1
+fi
 
 # --- PocketBase migrations (added 2026-11-20) ---
 # Additive only: copies migration files the server does not have yet.

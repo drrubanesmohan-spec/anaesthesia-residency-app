@@ -39,7 +39,7 @@ function PeopleTab() {
   const actor = appUser?.fullName ?? 'Admin'
   const [users, setUsers]         = useState<Profile[]>([])
   const [loading, setLoading]     = useState(true)
-  const [collapsed, setCollapsed] = useState<Record<UserRole, boolean>>({ admin: false, supervisor: false, resident: true })
+  const [collapsed, setCollapsed] = useState<Record<UserRole, boolean>>({ admin: false, supervisor: false, resident: true, aspirant: true })
   const [promoting, setPromoting] = useState<string | null>(null)
   const [deleting, setDeleting]   = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)

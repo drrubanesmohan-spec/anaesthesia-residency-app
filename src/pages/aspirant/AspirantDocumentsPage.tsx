@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { Upload, Trash2, FileText, ExternalLink, FolderOpen, Plus, X } from 'lucide-react'
+import { Upload, Trash2, FileText, ExternalLink, FolderOpen, X } from 'lucide-react'
 import { AppShell } from '../../components/layout/AppShell'
 import { Spinner } from '../../components/ui/Spinner'
 import { pb } from '../../lib/pbClient'
