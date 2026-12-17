@@ -1,4 +1,4 @@
-export type UserRole = 'resident' | 'supervisor' | 'admin'
+export type UserRole = 'resident' | 'supervisor' | 'admin' | 'aspirant'
 
 export interface AppUser {
   id: string

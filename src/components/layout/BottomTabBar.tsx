@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { Home, Calendar, Users, LayoutGrid, LogOut, FileText, BookOpen, Presentation, ClipboardList } from 'lucide-react'
+import { Home, Calendar, Users, LayoutGrid, LogOut, FileText, BookOpen, Presentation, ClipboardList, Target, GanttChart, GraduationCap } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { cn } from '../../lib/utils'
 import { useEffect, useState } from 'react'
@@ -19,11 +19,19 @@ const supervisorTabs = [
   { to: '/supervisor/lectures', icon: Presentation, label: 'Лекции' },
 ]
 
+const aspirantTabs = [
+  { to: '/aspirant', icon: Home, label: 'Home', end: true },
+  { to: '/aspirant/goals', icon: Target, label: 'Цели' },
+  { to: '/aspirant/gantt', icon: GanttChart, label: 'Гант' },
+  { to: '/aspirant/documents', icon: FileText, label: 'Документы' },
+]
+
 const adminTabs = [
   { to: '/admin', icon: Home, label: 'Dashboard', end: true },
   { to: '/admin/manage', icon: LayoutGrid, label: 'Manage' },
   { to: '/admin/logbook', icon: ClipboardList, label: 'Логбук' },
   { to: '/admin/lectures', icon: BookOpen, label: 'Лекции' },
+  { to: '/admin/aspirant-goals', icon: GraduationCap, label: 'Аспир.' },
 ]
 
 export function BottomTabBar() {
@@ -44,6 +52,8 @@ export function BottomTabBar() {
       ? adminTabs
       : appUser.role === 'supervisor'
       ? supervisorTabs
+      : appUser.role === 'aspirant'
+      ? aspirantTabs
       : residentTabs
 
   return (

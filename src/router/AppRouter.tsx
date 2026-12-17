@@ -55,6 +55,12 @@ const LectureRosterPage     = lazy(() => import('../pages/admin/LectureRosterPag
 const AssignmentLogPage     = lazy(() => import('../pages/shared/AssignmentLogPage').then(m => ({ default: m.AssignmentLogPage })))
 const CalendarPage          = lazy(() => import('../pages/shared/CalendarPage').then(m => ({ default: m.CalendarPage })))
 
+const AspirantDashboard    = lazy(() => import('../pages/aspirant/AspirantDashboard').then(m => ({ default: m.AspirantDashboard })))
+const AspirantGoalsPage    = lazy(() => import('../pages/aspirant/AspirantGoalsPage').then(m => ({ default: m.AspirantGoalsPage })))
+const AspirantGanttPage    = lazy(() => import('../pages/aspirant/AspirantGanttPage').then(m => ({ default: m.AspirantGanttPage })))
+const AspirantDocumentsPage = lazy(() => import('../pages/aspirant/AspirantDocumentsPage').then(m => ({ default: m.AspirantDocumentsPage })))
+const AdminAspirantGoalsPage = lazy(() => import('../pages/admin/AdminAspirantGoalsPage').then(m => ({ default: m.AdminAspirantGoalsPage })))
+
 function PageLoader() {
   return (
     <div className="flex h-screen items-center justify-center bg-brand">
@@ -70,6 +76,7 @@ function RoleRedirect() {
   if (!appUser) return <Navigate to="/login" replace />
   if (appUser.role === 'admin') return <Navigate to="/admin" replace />
   if (appUser.role === 'supervisor') return <Navigate to="/supervisor" replace />
+  if (appUser.role === 'aspirant') return <Navigate to="/aspirant" replace />
   return <Navigate to="/resident" replace />
 }
 
@@ -119,6 +126,13 @@ export function AppRouter() {
           <Route path="/admin/documents"  element={<R roles={['admin']}><AdminDocumentsPage /></R>} />
           <Route path="/admin/lectures"   element={<R roles={['admin']}><LectureRosterPage /></R>} />
           <Route path="/admin/logbook"    element={<R roles={['admin']}><LogbookAdminPage /></R>} />
+          <Route path="/admin/aspirant-goals" element={<R roles={['admin']}><AdminAspirantGoalsPage /></R>} />
+
+          {/* Aspirant */}
+          <Route path="/aspirant"            element={<R roles={['aspirant']}><AspirantDashboard /></R>} />
+          <Route path="/aspirant/goals"      element={<R roles={['aspirant']}><AspirantGoalsPage /></R>} />
+          <Route path="/aspirant/gantt"      element={<R roles={['aspirant']}><AspirantGanttPage /></R>} />
+          <Route path="/aspirant/documents"  element={<R roles={['aspirant']}><AspirantDocumentsPage /></R>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -25,7 +25,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   if (allowedRoles && !allowedRoles.includes(appUser.role)) {
     // Redirect to their correct dashboard
-    const roleRoot = appUser.role === 'admin' ? '/admin' : `/${appUser.role}`
+    const roleRoot = appUser.role === 'admin' ? '/admin' : appUser.role === 'aspirant' ? '/aspirant' : `/${appUser.role}`
     return <Navigate to={roleRoot} replace />
   }
 
